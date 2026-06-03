@@ -1,0 +1,300 @@
+{% extends 'jaswill/base.html' %}
+{% block title %}Land Listings — Jaswill Properties{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-wrap { margin-top: 70px; }
+
+    .page-header {
+        background: linear-gradient(to right, var(--earth) 0%, #5a3d2b 100%);
+        padding: 3.5rem 5%;
+        position: relative;
+        overflow: hidden;
+    }
+    .page-header::after {
+        content: 'LAND';
+        position: absolute;
+        right: 5%;
+        top: 50%;
+        transform: translateY(-50%);
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 8rem;
+        font-weight: 300;
+        color: rgba(201,169,122,0.08);
+        letter-spacing: 0.2em;
+        pointer-events: none;
+    }
+    .page-header-inner { max-width: 1300px; margin: 0 auto; }
+    .page-header .section-label { color: var(--sand); }
+    .page-header h1 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 2.5rem;
+        font-weight: 300;
+        color: var(--cream);
+        margin: 0.4rem 0;
+    }
+    .page-header p {
+        color: rgba(245,240,232,0.6);
+        font-size: 0.9rem;
+        font-weight: 300;
+    }
+
+    /* FILTERS */
+    .filter-bar {
+        background: var(--white);
+        border-bottom: 1px solid rgba(139,94,60,0.1);
+        padding: 1rem 5%;
+        position: sticky;
+        top: 70px;
+        z-index: 100;
+    }
+    .filter-inner {
+        max-width: 1300px;
+        margin: 0 auto;
+        display: flex;
+        gap: 0.8rem;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    .filter-inner select,
+    .filter-inner input {
+        padding: 0.6rem 0.9rem;
+        border: 1px solid rgba(139,94,60,0.2);
+        border-radius: 3px;
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.87rem;
+        color: var(--text);
+        background: var(--white);
+        min-width: 150px;
+    }
+    .filter-inner select:focus,
+    .filter-inner input:focus {
+        outline: none;
+        border-color: var(--clay);
+    }
+    .filter-btn {
+        background: var(--earth);
+        color: var(--cream);
+        border: none;
+        padding: 0.6rem 1.4rem;
+        border-radius: 3px;
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.82rem;
+        font-weight: 500;
+        cursor: pointer;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        transition: background 0.2s;
+    }
+    .filter-btn:hover { background: var(--clay); }
+    .filter-count {
+        margin-left: auto;
+        font-size: 0.82rem;
+        color: var(--stone);
+    }
+
+    /* GRID */
+    .listings-section {
+        padding: 3rem 5%;
+        background: var(--cream);
+        min-height: 50vh;
+    }
+    .listings-inner { max-width: 1300px; margin: 0 auto; }
+    .lands-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 1.8rem;
+    }
+    .land-card {
+        background: var(--white);
+        border: 1px solid rgba(139,94,60,0.1);
+        border-radius: 4px;
+        overflow: hidden;
+        transition: transform 0.25s, box-shadow 0.25s;
+        cursor: pointer;
+        text-decoration: none;
+        color: inherit;
+        display: block;
+    }
+    .land-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 16px 40px rgba(61,43,31,0.1);
+    }
+    .land-img {
+        height: 220px;
+        background: linear-gradient(145deg, var(--clay) 0%, var(--earth) 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    .land-img img {
+        position: absolute;
+        inset: 0;
+        width: 100%; height: 100%;
+        object-fit: cover;
+    }
+    .land-img-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(30,18,10,0.55) 0%, transparent 60%);
+    }
+    .land-badge {
+        position: absolute;
+        top: 12px; left: 12px;
+        z-index: 2;
+        padding: 0.28rem 0.7rem;
+        border-radius: 2px;
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+    }
+    .badge-available { background: var(--sage); color: white; }
+    .badge-sold { background: var(--stone); color: white; }
+    .badge-under_offer { background: var(--sand); color: var(--earth); }
+    .land-body { padding: 1.3rem 1.4rem; }
+    .land-type-tag {
+        font-size: 0.68rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--clay);
+        font-weight: 500;
+        margin-bottom: 0.4rem;
+    }
+    .land-title {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.3rem;
+        font-weight: 400;
+        color: var(--earth);
+        margin-bottom: 0.35rem;
+        line-height: 1.3;
+    }
+    .land-location {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        color: var(--stone);
+        font-size: 0.83rem;
+        margin-bottom: 0.9rem;
+    }
+    .land-divider { border: none; border-top: 1px solid rgba(139,94,60,0.1); margin: 0.9rem 0; }
+    .land-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .land-price {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--clay);
+    }
+    .land-size {
+        font-size: 0.83rem;
+        color: var(--stone);
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    /* EMPTY STATE */
+    .empty-state {
+        text-align: center;
+        padding: 5rem 2rem;
+        color: var(--stone);
+    }
+    .empty-state i {
+        font-size: 3.5rem;
+        margin-bottom: 1rem;
+        display: block;
+        opacity: 0.3;
+    }
+    .empty-state h3 {
+        font-family: 'Cormorant Garamond', serif;
+        font-size: 1.5rem;
+        color: var(--earth);
+        margin-bottom: 0.5rem;
+    }
+
+    @media (max-width: 600px) {
+        .lands-grid { grid-template-columns: 1fr; }
+        .filter-inner { gap: 0.5rem; }
+        .filter-count { margin-left: 0; width: 100%; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+
+    <div class="page-header">
+        <div class="page-header-inner">
+            <div class="section-label">Jaswill Properties</div>
+            <h1>Land Listings</h1>
+            <p>Browse all available plots — residential, commercial, agricultural and more.</p>
+        </div>
+    </div>
+
+    <div class="filter-bar">
+        <form class="filter-inner" method="get">
+            <select name="type">
+                <option value="">All Land Types</option>
+                {% for val, label in land_types %}
+                <option value="{{ val }}" {% if current_type == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <select name="status">
+                <option value="">All Statuses</option>
+                {% for val, label in status_choices %}
+                <option value="{{ val }}" {% if current_status == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <input type="number" name="min_price" placeholder="Min Price" value="{{ min_price }}">
+            <input type="number" name="max_price" placeholder="Max Price" value="{{ max_price }}">
+            <button type="submit" class="filter-btn"><i class="fas fa-filter"></i> Filter</button>
+            {% if current_type or current_status or min_price or max_price %}
+            <a href="{% url 'land_list' %}" style="font-size:0.82rem;color:var(--stone);text-decoration:none;display:flex;align-items:center;gap:0.4rem;">
+                <i class="fas fa-times"></i> Clear
+            </a>
+            {% endif %}
+            <span class="filter-count">{{ lands|length }} result{{ lands|length|pluralize }}</span>
+        </form>
+    </div>
+
+    <section class="listings-section">
+        <div class="listings-inner">
+            {% if lands %}
+            <div class="lands-grid">
+                {% for land in lands %}
+                <a href="{% url 'land_detail' land.pk %}" class="land-card">
+                    <div class="land-img">
+                        {% if land.image %}<img src="{{ land.image.url }}" alt="{{ land.title }}">{% endif %}
+                        <div class="land-img-overlay"></div>
+                        <span class="land-badge badge-{{ land.status }}">{{ land.get_status_display }}</span>
+                    </div>
+                    <div class="land-body">
+                        <div class="land-type-tag">{{ land.get_land_type_display }}</div>
+                        <h3 class="land-title">{{ land.title }}</h3>
+                        <div class="land-location">
+                            <i class="fas fa-map-marker-alt"></i> {{ land.location }}
+                        </div>
+                        <hr class="land-divider">
+                        <div class="land-meta">
+                            <div class="land-price">₦{{ land.price|floatformat:0 }}</div>
+                            <div class="land-size"><i class="fas fa-ruler-combined"></i> {{ land.size_sqm }} m²</div>
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-map"></i>
+                <h3>No listings found</h3>
+                <p>Try adjusting your filters or <a href="{% url 'land_list' %}" style="color:var(--clay);">view all listings</a>.</p>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+</div>
+{% endblock %}
